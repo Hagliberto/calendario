@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f172a" />
+    <title>Calendário 2026 Pro • V09</title>
+    <link rel="icon" href="data:;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="tema-dark">
+    <canvas id="canvas-effects" aria-hidden="true"></canvas>
+
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-brand">
+          <button id="btn-tema" class="icon-btn" title="Alternar tema" aria-label="Alternar tema">
+            <span class="material-symbols-rounded">dark_mode</span>
+          </button>
+          <div class="brand-title" id="botao-ano-trigger" role="button" tabindex="0" title="Selecionar mês ou ano">
+            <span class="brand-kicker">Agenda mobile</span>
+            <strong>Calendário <span id="ano-label">2026</span></strong>
+          </div>
+        </div>
+
+        <div class="topbar-actions" aria-label="Ações rápidas">
+          <button class="icon-btn" id="btn-hoje" title="Ir para hoje" aria-label="Ir para hoje">
+            <span class="material-symbols-rounded">today</span>
+          </button>
+          <button class="icon-btn" id="btn-busca-toggle" title="Pesquisar" aria-label="Pesquisar">
+            <span class="material-symbols-rounded">search</span>
+          </button>
+          <button class="icon-btn" id="btn-exportar" title="Exportar dados" aria-label="Exportar dados">
+            <span class="material-symbols-rounded">download</span>
+          </button>
+          <label class="icon-btn" for="input-importar" title="Importar backup" aria-label="Importar backup">
+            <span class="material-symbols-rounded">upload_file</span>
+          </label>
+          <input id="input-importar" type="file" accept="application/json" hidden />
+          <button class="icon-btn accent" id="btn-historico" title="Histórico" aria-label="Abrir histórico">
+            <span class="material-symbols-rounded">history</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="search-panel" id="search-panel" hidden>
+        <div class="search-panel-inner">
+          <label class="search-box" title="Pesquisar eventos do ano selecionado">
+            <span class="material-symbols-rounded">search</span>
+            <input id="busca-global" type="search" placeholder="Pesquisar eventos..." autocomplete="off" />
+          </label>
+        </div>
+      </div>
+    </header>
+
+    <main class="app-shell" id="app">
+      <section class="calendar-top-tools" aria-label="Ferramentas do calendário">
+        <nav class="month-strip" id="month-strip" aria-label="Selecionar mês"></nav>
+
+        <label class="compact-toggle" title="Exibir o mês atual e o seguinte ao mesmo tempo">
+          <input id="toggle-duplo" type="checkbox" />
+          <span class="toggle-ui"></span>
+          <small>2 meses</small>
+        </label>
+      </section>
+
+
+      <p class="gesture-hint">Arraste para os lados para trocar de mês • toque duplo em um dia para ver ações rápidas</p>
+      <section class="calendar-stage">
+        <div id="container-calendario" class="calendar-container"></div>
+      </section>
+
+      <details class="overview-expander" id="overview-expander">
+        <summary>
+          <div>
+            <span class="eyebrow">Visão geral</span>
+            <strong>Resumo rápido do calendário</strong>
+          </div>
+          <span class="material-symbols-rounded summary-icon">expand_more</span>
+        </summary>
+        <section class="hero-panel">
+          <div>
+            <span class="eyebrow">Visão geral</span>
+            <h1>Organize compromissos, tarefas e lembretes com foco total no calendário.</h1>
+            <p>Dados salvos no navegador, busca rápida, histórico detalhado e backup manual sempre à mão.</p>
+          </div>
+          <div class="stats-grid" id="stats-grid"></div>
+        </section>
+      </details>
+    </main>
+
+    <section id="overlay-notificacao" class="modal-notif-full" aria-live="polite">
+      <div class="card-notificacao animate-pop">
+        <div class="notificacao-topo">
+          <span class="material-symbols-rounded">notifications_active</span>
+          <strong id="notif-titulo">Eventos de hoje</strong>
+        </div>
+        <p id="notif-detalhes"></p>
+        <div class="acoes-notificacao">
+          <button onclick="processarAcaoRapida('confirmar')" class="btn-notif btn-sucesso">Confirmar todos</button>
+          <button onclick="processarAcaoRapida('adiar')" class="btn-notif btn-alerta">Adiar 1 dia</button>
+          <button onclick="processarAcaoRapida('arquivar')" class="btn-notif btn-info">Arquivar</button>
+          <button onclick="processarAcaoRapida('excluir')" class="btn-notif btn-perigo">Excluir</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="modal-evento" class="modal" role="dialog" aria-modal="true" aria-labelledby="titulo-data-modal">
+      <div class="modal-conteudo modal-dia animate-pop">
+        <button class="close-btn" onclick="fecharModais()" aria-label="Fechar">
+          <span class="material-symbols-rounded">close</span>
+        </button>
+        <div class="modal-heading">
+          <span class="material-symbols-rounded">event_note</span>
+          <div>
+            <small>Agenda do dia</small>
+            <h2 id="titulo-data-modal">Data</h2>
+          </div>
+        </div>
+
+        <form class="caixa-adicionar" id="form-evento">
+          <input type="text" id="entrada-tarefa" placeholder="O que planeja fazer?" maxlength="120" />
+          <input type="time" id="entrada-hora" title="Horário opcional" />
+          <select id="entrada-prioridade" title="Prioridade">
+            <option value="normal">Normal</option>
+            <option value="alta">Alta</option>
+            <option value="baixa">Baixa</option>
+          </select>
+          <button class="btn-plus" id="botao-salvar" title="Adicionar evento">
+            <span class="material-symbols-rounded">add</span>
+          </button>
+        </form>
+
+        <div class="lista-toolbar">
+          <span id="resumo-dia">Nenhum evento</span>
+          <button class="mini-btn" id="btn-limpar-concluidos" type="button">
+            <span class="material-symbols-rounded">playlist_remove</span>
+            Limpar concluídos
+          </button>
+        </div>
+        <div id="lista-tarefas" class="lista-tarefas scroll-y"></div>
+      </div>
+    </section>
+
+    <section id="modal-seletor" class="modal" role="dialog" aria-modal="true">
+      <div class="modal-conteudo animate-pop">
+        <button class="close-btn" onclick="fecharModais()" aria-label="Fechar">
+          <span class="material-symbols-rounded">close</span>
+        </button>
+        <div class="modal-nav-header">
+          <h2 id="sel-mes" class="ativo" onclick="mudarModoSeletor('mes')">Mês</h2>
+          <h2 id="sel-ano" onclick="mudarModoSeletor('ano')">Ano</h2>
+        </div>
+        <div class="grade-seletora" id="grade-seletora"></div>
+      </div>
+    </section>
+
+
+    <section id="modal-acoes-dia" class="modal" role="dialog" aria-modal="true">
+      <div class="modal-conteudo animate-pop">
+        <button class="close-btn" onclick="fecharModais()" aria-label="Fechar">
+          <span class="material-symbols-rounded">close</span>
+        </button>
+        <div class="modal-heading">
+          <span class="material-symbols-rounded">touch_app</span>
+          <div>
+            <small>Ações rápidas</small>
+            <h2 id="titulo-acoes-dia">Opções do dia</h2>
+          </div>
+        </div>
+        <div class="quick-actions-grid">
+          <button class="quick-action-btn" onclick="executarAcaoDiaRapida('abrir')">
+            <span class="material-symbols-rounded">event</span>
+            <strong>Abrir agenda</strong>
+            <small>Ver e editar os eventos do dia</small>
+          </button>
+          <button class="quick-action-btn" onclick="executarAcaoDiaRapida('adicionar')">
+            <span class="material-symbols-rounded">add_task</span>
+            <strong>Adicionar rápido</strong>
+            <small>Criar um lembrete em poucos segundos</small>
+          </button>
+          <button class="quick-action-btn" onclick="executarAcaoDiaRapida('concluir')">
+            <span class="material-symbols-rounded">done_all</span>
+            <strong>Concluir todos</strong>
+            <small>Marca todos os eventos do dia</small>
+          </button>
+          <button class="quick-action-btn" onclick="executarAcaoDiaRapida('limpar')">
+            <span class="material-symbols-rounded">cleaning_services</span>
+            <strong>Limpar concluídos</strong>
+            <small>Remove apenas os já concluídos</small>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="modal-historico" class="modal" role="dialog" aria-modal="true">
+      <div class="modal-conteudo historico-full animate-pop">
+        <button class="close-btn" onclick="fecharModais()" aria-label="Fechar">
+          <span class="material-symbols-rounded">close</span>
+        </button>
+        <div class="modal-heading">
+          <span class="material-symbols-rounded">manage_history</span>
+          <div>
+            <small>Registro de atividades</small>
+            <h2>Histórico</h2>
+          </div>
+        </div>
+        <div class="historico-acoes">
+          <label class="search-box compact">
+            <span class="material-symbols-rounded">filter_alt</span>
+            <input id="filtro-historico" type="search" placeholder="Filtrar histórico..." />
+          </label>
+          <button class="mini-btn danger" id="btn-limpar-historico">
+            <span class="material-symbols-rounded">delete_sweep</span>
+            Limpar histórico
+          </button>
+        </div>
+        <div id="lista-historico" class="grade-historico scroll-y"></div>
+      </div>
+    </section>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
