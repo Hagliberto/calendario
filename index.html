@@ -4,12 +4,12 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0f172a" />
-    <title>Calendário 2026 Pro • V09</title>
+    <title>Calendário 2026 Pro • V32</title>
     <link rel="icon" href="data:;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0" rel="stylesheet" />
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="assets/css/style.css" />
   </head>
   <body class="tema-dark">
     <canvas id="canvas-effects" aria-hidden="true"></canvas>
@@ -17,31 +17,24 @@
     <header class="topbar">
       <div class="topbar-inner">
         <div class="topbar-brand">
-          <button id="btn-tema" class="icon-btn" title="Alternar tema" aria-label="Alternar tema">
-            <span class="material-symbols-rounded">dark_mode</span>
-          </button>
           <div class="brand-title" id="botao-ano-trigger" role="button" tabindex="0" title="Selecionar mês ou ano">
-            <span class="brand-kicker">Agenda mobile</span>
-            <strong>Calendário <span id="ano-label">2026</span></strong>
+            <span class="brand-kicker" id="brand-kicker">Agenda Pessoal</span>
+            <strong><span id="brand-calendar-name">Calendário</span> <span id="ano-label">2026</span></strong>
           </div>
         </div>
 
         <div class="topbar-actions" aria-label="Ações rápidas">
-          <button class="icon-btn" id="btn-hoje" title="Ir para hoje" aria-label="Ir para hoje">
-            <span class="material-symbols-rounded">today</span>
-          </button>
           <button class="icon-btn" id="btn-busca-toggle" title="Pesquisar" aria-label="Pesquisar">
             <span class="material-symbols-rounded">search</span>
           </button>
-          <button class="icon-btn" id="btn-exportar" title="Exportar dados" aria-label="Exportar dados">
-            <span class="material-symbols-rounded">download</span>
+          <button class="icon-btn" id="btn-hoje" title="Ir para o mês atual" aria-label="Ir para o mês atual">
+            <span class="material-symbols-rounded">today</span>
           </button>
-          <label class="icon-btn" for="input-importar" title="Importar backup" aria-label="Importar backup">
-            <span class="material-symbols-rounded">upload_file</span>
-          </label>
-          <input id="input-importar" type="file" accept="application/json" hidden />
-          <button class="icon-btn accent" id="btn-historico" title="Histórico" aria-label="Abrir histórico">
-            <span class="material-symbols-rounded">history</span>
+          <button class="icon-btn" id="btn-sync-top" title="Sincronizar com a planilha" aria-label="Sincronizar com a planilha">
+            <span class="material-symbols-rounded">sync</span>
+          </button>
+          <button class="icon-btn accent" id="btn-configuracoes" title="Menu e configurações" aria-label="Menu e configurações">
+            <span class="material-symbols-rounded">settings</span>
           </button>
         </div>
       </div>
@@ -56,40 +49,270 @@
       </div>
     </header>
 
-    <main class="app-shell" id="app">
-      <section class="calendar-top-tools" aria-label="Ferramentas do calendário">
-        <nav class="month-strip" id="month-strip" aria-label="Selecionar mês"></nav>
-
-        <label class="compact-toggle" title="Exibir o mês atual e o seguinte ao mesmo tempo">
-          <input id="toggle-duplo" type="checkbox" />
-          <span class="toggle-ui"></span>
-          <small>2 meses</small>
-        </label>
-      </section>
-
-
-      <p class="gesture-hint">Arraste para os lados para trocar de mês • toque duplo em um dia para ver ações rápidas</p>
-      <section class="calendar-stage">
-        <div id="container-calendario" class="calendar-container"></div>
-      </section>
-
-      <details class="overview-expander" id="overview-expander">
-        <summary>
-          <div>
-            <span class="eyebrow">Visão geral</span>
-            <strong>Resumo rápido do calendário</strong>
-          </div>
-          <span class="material-symbols-rounded summary-icon">expand_more</span>
-        </summary>
-        <section class="hero-panel">
-          <div>
-            <span class="eyebrow">Visão geral</span>
-            <h1>Organize compromissos, tarefas e lembretes com foco total no calendário.</h1>
-            <p>Dados salvos no navegador, busca rápida, histórico detalhado e backup manual sempre à mão.</p>
-          </div>
-          <div class="stats-grid" id="stats-grid"></div>
+    <main class="app-layout" id="app">
+      <section class="page-shell">
+        <section class="route-page active" id="page-calendario" data-route-page="calendario">
+          <section class="calendar-top-tools" aria-label="Ferramentas do calendário">
+            <nav class="month-strip" id="month-strip" aria-label="Selecionar mês"></nav>
+            <label class="compact-toggle" title="Exibir o mês atual e o seguinte ao mesmo tempo">
+              <input id="toggle-duplo" type="checkbox" />
+              <span class="toggle-ui"></span>
+              <small>2 meses</small>
+            </label>
+          </section>
+          <section class="calendar-stage">
+            <div id="container-calendario" class="calendar-container"></div>
+          </section>
         </section>
-      </details>
+
+        <section class="route-page" id="page-relogio" data-route-page="relogio" hidden>
+          <section class="page-heading-row clock-hero">
+            <div>
+              <span class="eyebrow">Relógio inteligente</span>
+              <h1>Alarmes, temporizador e cronômetro</h1>
+              <p>Use o horário do calendário para abrir uma central completa de tempo: configure despertadores, acompanhe contagens regressivas e marque atividades com cronômetro.</p>
+            </div>
+            <div class="clock-now-card">
+              <span class="material-symbols-rounded">schedule</span>
+              <strong id="clock-current-time">--:--:--</strong>
+              <small id="clock-current-date">Data atual</small>
+            </div>
+            <section class="clock-mode-shell clock-mode-in-hero" aria-label="Escolher ferramenta de tempo">
+              <div class="clock-segmented" role="tablist" aria-label="Despertador, temporizador e cronômetro">
+                <button class="clock-mode-btn active" id="clock-mode-alarm" data-clock-mode="alarm" type="button" role="tab" aria-selected="true">
+                  <span class="material-symbols-rounded">alarm</span>
+                  <strong>Despertador</strong>
+                  <small>Avise em um horário</small>
+                </button>
+                <button class="clock-mode-btn" id="clock-mode-timer" data-clock-mode="timer" type="button" role="tab" aria-selected="false">
+                  <span class="material-symbols-rounded">hourglass_top</span>
+                  <strong>Temporizador</strong>
+                  <small>Conte regressivamente</small>
+                </button>
+                <button class="clock-mode-btn" id="clock-mode-stopwatch" data-clock-mode="stopwatch" type="button" role="tab" aria-selected="false">
+                  <span class="material-symbols-rounded">timer</span>
+                  <strong>Cronômetro</strong>
+                  <small>Marque o tempo</small>
+                </button>
+              </div>
+            </section>
+          </section>
+
+          <section class="clock-dashboard">
+            <article class="clock-card alarm-card clock-panel" data-clock-panel="alarm">
+              <div class="clock-card-header">
+                <span class="material-symbols-rounded">alarm</span>
+                <div><strong>Despertador</strong><small>Escolha um horário, um som e um título para ser avisado.</small></div>
+              </div>
+              <div class="clock-form-grid">
+                <label>Horário do alarme<input id="alarm-time" type="time" /></label>
+                <label>Data específica <input id="alarm-date" type="date" /></label>
+                <label>Título<input id="alarm-title" type="text" maxlength="80" placeholder="Ex.: Acordar, reunião, remédio..." /></label>
+                <label>Som<select id="alarm-sound"></select></label>
+                <label class="toggle-line"><input id="alarm-repeat" type="checkbox" checked /> <span>Repetir som</span></label>
+              </div>
+              <div class="clock-actions">
+                <button class="mini-btn primary" id="btn-alarm-enable" type="button"><span class="material-symbols-rounded">notifications_active</span>Habilitar</button>
+                <button class="mini-btn" id="btn-alarm-test" type="button"><span class="material-symbols-rounded">play_arrow</span>Testar</button>
+                <button class="mini-btn danger" id="btn-alarm-stop" type="button"><span class="material-symbols-rounded">notifications_off</span>Parar</button>
+              </div>
+              <div id="alarm-status" class="clock-status">Nenhum despertador habilitado.</div>
+              <div id="alarm-list" class="alarm-list"></div>
+            </article>
+
+            <article class="clock-card timer-card clock-panel" data-clock-panel="timer" hidden>
+              <div class="clock-card-header">
+                <span class="material-symbols-rounded">hourglass_top</span>
+                <div><strong>Temporizador</strong><small>Faça uma contagem regressiva para estudos, descanso ou tarefas rápidas.</small></div>
+              </div>
+              <div class="digital-display" id="timer-display">00:00:00</div>
+              <div class="clock-form-grid three-cols">
+                <label>Horas<input id="timer-hours" type="number" min="0" max="23" value="0" /></label>
+                <label>Minutos<input id="timer-minutes" type="number" min="0" max="59" value="0" /></label>
+                <label>Segundos<input id="timer-seconds" type="number" min="0" max="59" value="0" /></label>
+                <label>Título<input id="timer-title" type="text" maxlength="80" placeholder="Ex.: Pomodoro, intervalo..." /></label>
+                <label>Som<select id="timer-sound"></select></label>
+                <label class="toggle-line"><input id="timer-repeat" type="checkbox" checked /> <span>Repetir</span></label>
+              </div>
+              <div class="clock-actions">
+                <button class="mini-btn primary" id="btn-timer-start" type="button"><span class="material-symbols-rounded">play_arrow</span>Iniciar</button>
+                <button class="mini-btn" id="btn-timer-pause" type="button"><span class="material-symbols-rounded">pause</span>Pausar</button>
+                <button class="mini-btn danger" id="btn-timer-reset" type="button"><span class="material-symbols-rounded">restart_alt</span>Redefinir</button>
+              </div>
+              <div id="timer-status" class="clock-status">Configure o tempo e toque em iniciar.</div>
+            </article>
+
+            <article class="clock-card stopwatch-card clock-panel" data-clock-panel="stopwatch" hidden>
+              <div class="clock-card-header">
+                <span class="material-symbols-rounded">timer</span>
+                <div><strong>Cronômetro</strong><small>Marque o tempo decorrido e registre voltas durante uma atividade.</small></div>
+              </div>
+              <div class="digital-display stopwatch-display" id="stopwatch-display">00:00:00.00</div>
+              <div class="clock-actions">
+                <button class="mini-btn primary" id="btn-stopwatch-start" type="button"><span class="material-symbols-rounded">play_arrow</span>Iniciar</button>
+                <button class="mini-btn" id="btn-stopwatch-lap" type="button"><span class="material-symbols-rounded">flag</span>Volta</button>
+                <button class="mini-btn danger" id="btn-stopwatch-reset" type="button"><span class="material-symbols-rounded">restart_alt</span>Redefinir</button>
+              </div>
+              <div id="stopwatch-laps" class="laps-list"><div class="empty-state mini"><span class="material-symbols-rounded">timer_off</span><strong>Nenhuma volta registrada.</strong><small>Use o botão Volta enquanto o cronômetro estiver ativo.</small></div></div>
+            </article>
+          </section>
+        </section>
+
+        <section class="route-page" id="page-resumo" data-route-page="resumo" hidden>
+          <section class="page-hero-card">
+            <span class="eyebrow">Resumo</span>
+            <h1>Resumo do calendário</h1>
+            <p>Indicadores clicáveis, atalhos para eventos de hoje, histórico e datas especiais. Os dados continuam salvos no navegador e podem ser exportados em JSON completo.</p>
+          </section>
+          <div class="stats-grid stats-grid-page" id="stats-grid"></div>
+        </section>
+
+        <section class="route-page" id="page-eventos" data-route-page="eventos" hidden>
+          <section class="page-heading-row">
+            <div><span class="eyebrow">Central de eventos</span><h1>Eventos por período</h1><p>Acompanhe seus compromissos por período, encontre rapidamente o que já passou, o que está no mês escolhido e o que ainda vem pela frente.</p></div>
+            <label class="compact-toggle page-toggle" title="Mostrar feriados e datas comemorativas do mês selecionado">
+              <input id="toggle-feriados-mes" type="checkbox" />
+              <span class="toggle-ui"></span>
+              <small>Datas do mês</small>
+            </label>
+          </section>
+          <div class="abas-eventos" role="tablist">
+            <button class="aba-eventos ativo" data-tab="passados" onclick="trocarAbaEventos('passados')"><span class="material-symbols-rounded">history</span>Passados</button>
+            <button class="aba-eventos" data-tab="mes" onclick="trocarAbaEventos('mes')"><span class="material-symbols-rounded">calendar_month</span>Mês atual</button>
+            <button class="aba-eventos" data-tab="futuros" onclick="trocarAbaEventos('futuros')"><span class="material-symbols-rounded">event_upcoming</span>Futuros</button>
+          </div>
+          <div id="feriados-mes-eventos" class="monthly-specials-panel" hidden></div>
+          <div id="lista-eventos-visao" class="lista-tarefas page-list-scroll"></div>
+        </section>
+
+        <section class="route-page" id="page-feriados" data-route-page="feriados" hidden>
+          <section class="page-heading-row">
+            <div><span class="eyebrow">Calendário especial</span><h1>Feriados e datas comemorativas</h1><p>Os ícones aparecem discretamente nos dias do calendário. As datas abaixo são roláveis e clicáveis.</p></div>
+          </section>
+          <div class="holiday-panels">
+            <details class="feriados-expander" open>
+              <summary><span class="material-symbols-rounded">flag</span><strong>Feriados nacionais</strong><small id="qtd-feriados-nacionais"></small></summary>
+              <div id="lista-feriados-nacionais" class="holiday-list holiday-list-scroll"></div>
+            </details>
+            <details class="feriados-expander" open>
+              <summary><span class="material-symbols-rounded">stars</span><strong>Datas comemorativas</strong><small id="qtd-feriados-comemorativos"></small></summary>
+              <div id="lista-feriados-comemorativos" class="holiday-list holiday-list-scroll"></div>
+            </details>
+          </div>
+        </section>
+
+        <section class="route-page" id="page-historico" data-route-page="historico" hidden>
+          <section class="page-heading-row">
+            <div><span class="eyebrow">Registro de atividades</span><h1>Histórico</h1><p>Histórico clicável com edição, duplicação, exclusão e atalho para abrir a data do registro.</p></div>
+          </section>
+          <div class="historico-acoes page-toolbar">
+            <label class="search-box compact">
+              <span class="material-symbols-rounded">filter_alt</span>
+              <input id="filtro-historico" type="search" placeholder="Filtrar histórico..." />
+            </label>
+            <button class="mini-btn danger" id="btn-limpar-historico">
+              <span class="material-symbols-rounded">delete_sweep</span>
+              Limpar histórico
+            </button>
+          </div>
+          <div id="lista-historico" class="grade-historico page-list-scroll"></div>
+        </section>
+
+        <section class="route-page" id="page-backup" data-route-page="backup" hidden>
+          <section class="page-heading-row">
+            <div><span class="eyebrow">Backup e sincronização</span><h1>Backup local, PIN e Google Sheets</h1><p>Central completa para exportar, importar, proteger com PIN e conectar o calendário à sua própria planilha.</p></div>
+          </section>
+
+          <section class="backup-page-panel">
+            <div class="backup-grid">
+              <article class="backup-card">
+                <span class="material-symbols-rounded">download</span>
+                <strong>Exportar dados</strong>
+                <small>Baixa um JSON completo com eventos, itens arquivados, itens excluídos recuperáveis, histórico, tema e preferências. Guarde o arquivo para restaurar em outro navegador.</small>
+                <button class="mini-btn" id="btn-exportar-json" type="button">
+                  <span class="material-symbols-rounded">file_download</span>
+                  Baixar backup JSON
+                </button>
+              </article>
+              <article class="backup-card alerta-card">
+                <span class="material-symbols-rounded">upload_file</span>
+                <strong>Importar backup</strong>
+                <small>Selecione um JSON gerado por este calendário. Antes de importar, exporte uma cópia atual para evitar perda acidental.</small>
+                <label class="mini-btn" for="input-importar">
+                  <span class="material-symbols-rounded">file_upload</span>
+                  Escolher arquivo
+                </label>
+                <input id="input-importar" type="file" accept="application/json" hidden />
+              </article>
+            </div>
+
+            <div class="backup-extra-grid">
+              <article class="backup-card sync-card">
+                <span class="material-symbols-rounded">table_chart</span>
+                <strong>Google Sheets via Apps Script</strong>
+                <small>Cole a URL do Web App publicado na sua própria planilha. Use apenas a URL que termina com <b>/exec</b>. O guia completo está disponível abaixo.</small>
+                <input id="input-appscript-url" class="input-elegante" type="url" placeholder="URL do Web App do Apps Script" />
+                <div class="backup-inline-actions">
+                  <button class="mini-btn" id="btn-salvar-appscript" type="button"><span class="material-symbols-rounded">link</span>Salvar URL</button>
+                  <button class="mini-btn" id="btn-sincronizar-planilha" type="button"><span class="material-symbols-rounded">cloud_upload</span>Sincronizar agora</button>
+                </div>
+                <button class="mini-btn ghost" id="btn-ir-guia-planilha-backup" type="button"><span class="material-symbols-rounded">integration_instructions</span>Ver passo a passo da minha planilha</button>
+              </article>
+              <article class="backup-card pin-card">
+                <span class="material-symbols-rounded">lock</span>
+                <strong>Agenda, PIN e sincronização automática</strong>
+                <small>Personalize o nome da agenda, proteja o acesso com PIN e escolha de quanto em quanto tempo os dados serão enviados para a planilha.</small>
+                <input id="input-agenda-nome" class="input-elegante" type="text" maxlength="28" placeholder="Nome da agenda: Agenda Pessoal" />
+                <input id="input-nome-calendario" class="input-elegante" type="text" maxlength="28" placeholder="Nome do calendário: Calendário" />
+                <select id="select-sync-tempo" class="input-elegante">
+                  <option value="0">Sincronização automática desativada</option>
+                  <option value="15">Sincronizar a cada 15 minutos</option>
+                  <option value="30">Sincronizar a cada 30 minutos</option>
+                  <option value="60">Sincronizar a cada 1 hora</option>
+                  <option value="240">Sincronizar a cada 4 horas</option>
+                  <option value="1440">Sincronizar a cada 24 horas</option>
+                </select>
+                <input id="input-pin" class="input-elegante" type="password" inputmode="numeric" maxlength="8" placeholder="Novo PIN" />
+                <select id="select-pin-tempo" class="input-elegante">
+                  <option value="15">Solicitar novamente em 15 minutos</option>
+                  <option value="30">Solicitar novamente em 30 minutos</option>
+                  <option value="60">Solicitar novamente em 1 hora</option>
+                  <option value="240">Solicitar novamente em 4 horas</option>
+                  <option value="1440">Solicitar novamente em 24 horas</option>
+                </select>
+                <div class="backup-inline-actions">
+                  <button class="mini-btn" id="btn-salvar-pin" type="button"><span class="material-symbols-rounded">enhanced_encryption</span>Salvar configurações</button>
+                  <button class="mini-btn danger" id="btn-remover-pin" type="button"><span class="material-symbols-rounded">lock_open</span>Remover PIN</button>
+                </div>
+              </article>
+            </div>
+          </section>
+        </section>
+
+        <section class="route-page" id="page-guia" data-route-page="guia" hidden>
+          <section class="page-heading-row guide-hero">
+            <div><span class="eyebrow">Guia completo</span><h1>Como usar sua própria planilha</h1><p>Crie uma planilha sua, cole o Apps Script incluído no projeto, publique como App da Web e conecte a URL no calendário.</p></div>
+          </section>
+          <div class="guide-grid guide-grid-detailed">
+            <article class="guide-step"><span>1</span><strong>Crie uma planilha sua</strong><p>Abra o Google Drive, clique em <b>Novo &gt; Planilhas Google</b> e dê o nome <b>Calendário</b>. Assim os dados ficam na sua conta, e não em planilha de outra pessoa.</p></article>
+            <article class="guide-step"><span>2</span><strong>Abra o editor de Apps Script</strong><p>Na planilha, clique em <b>Extensões &gt; Apps Script</b>. Será aberta uma nova aba com o editor. Apague o conteúdo padrão do arquivo <b>Código.gs</b>.</p></article>
+            <article class="guide-step"><span>3</span><strong>Cole o código do projeto</strong><p>Use o botão <b>Copiar conteúdo</b> abaixo ou baixe o arquivo <b>apps_script_calendario.gs</b>. Cole todo o conteúdo no Apps Script e clique em <b>Salvar projeto</b>.</p><button class="mini-btn inline-guide-action guide-action-pill" id="btn-copiar-gs-step" type="button"><span class="material-symbols-rounded">content_copy</span>Copiar Apps Script</button></article>
+            <article class="guide-step"><span>4</span><strong>Crie a implantação do App da Web</strong><p>Clique em <b>Implantar &gt; Nova implantação</b>. No tipo de implantação, escolha <b>App da Web</b>. Em descrição/nome, use algo simples, por exemplo: <b>Calendário</b>. Configure <b>Executar como: Eu</b> e <b>Quem pode acessar: Qualquer pessoa</b>. Essa configuração permite que o seu calendário envie dados para a sua própria planilha.</p></article>
+            <article class="guide-step"><span>5</span><strong>Autorize o acesso com segurança</strong><p>Ao clicar em <b>Autorizar acesso</b>, o Google pode mostrar o aviso <b>Google hasn’t verified this app</b>, porque o script foi criado por você e não é um app público verificado. Clique em <b>Advanced</b>, depois em <b>Go to Calendario (unsafe)</b> e em <b>Continue</b>. A permissão solicitada é para ver, criar, editar e excluir dados nas planilhas da sua conta, pois o script precisa criar abas, escrever eventos, atualizar Config, Histórico e Índice. Use somente se o código estiver na sua planilha e você confiar nele.</p></article>
+            <article class="guide-step"><span>6</span><strong>Copie a URL correta</strong><p>Depois de concluir a implantação, copie a URL em <b>App da Web</b>. Ela precisa começar com <b>https://script.google.com/macros/s/</b> e terminar com <b>/exec</b>. Não use a URL de <b>Biblioteca</b>.</p><button class="mini-btn inline-guide-action guide-action-pill" id="btn-ir-backup-colar-url" type="button"><span class="material-symbols-rounded">link</span>Ir para colar URL</button></article>
+            <article class="guide-step"><span>7</span><strong>Cole e salve no calendário</strong><p>Na página <b>Backup e sincronização</b>, cole a URL no campo do Apps Script e clique em <b>Salvar URL</b>. Depois clique em <b>Sincronizar agora</b>.</p><button class="mini-btn inline-guide-action guide-action-pill" id="btn-focar-url-guia" type="button"><span class="material-symbols-rounded">open_in_new</span>Abrir campo da URL</button></article>
+            <article class="guide-step"><span>8</span><strong>Confira as abas criadas</strong><p>Na primeira sincronização, o script cria/atualiza as abas <b>Config</b>, <b>Histórico</b>, <b>Índice</b> e uma aba por mês/ano, no formato <b>MM/AAAA</b>, quando houver evento.</p></article>
+          </div>
+          <section class="script-box">
+            <div><span class="eyebrow">Arquivo incluído</span><h2>Apps Script do calendário</h2><p>O pacote vem com o arquivo <b>apps_script_calendario.gs</b>. Ele usa a planilha onde foi instalado e cria as abas Config, Histórico, Índice e uma aba por mês/ano com eventos.</p></div>
+            <div class="script-actions">
+              <a class="mini-btn" href="assets/apps-script/apps_script_calendario.gs" download><span class="material-symbols-rounded">download</span>Baixar .gs</a>
+              <button class="mini-btn" id="btn-copiar-gs" type="button"><span class="material-symbols-rounded">content_copy</span>Copiar conteúdo</button>
+            </div>
+            <textarea id="preview-gs" class="script-preview" readonly>Abra ou baixe o arquivo apps_script_calendario.gs incluído neste pacote.</textarea>
+          </section>
+        </section>
+      </section>
     </main>
 
     <section id="overlay-notificacao" class="modal-notif-full" aria-live="polite">
@@ -108,10 +331,10 @@
       </div>
     </section>
 
-    <section id="modal-evento" class="modal" role="dialog" aria-modal="true" aria-labelledby="titulo-data-modal">
-      <div class="modal-conteudo modal-dia animate-pop">
-        <button class="close-btn" onclick="fecharModais()" aria-label="Fechar">
-          <span class="material-symbols-rounded">close</span>
+    <section id="page-agenda" class="route-page agenda-page" data-route-page="agenda" hidden aria-labelledby="titulo-data-modal">
+      <div class="agenda-dia-card animate-pop">
+        <button class="close-btn" onclick="navegarPara('calendario')" aria-label="Voltar ao calendário">
+          <span class="material-symbols-rounded">arrow_back</span>
         </button>
         <div class="modal-heading">
           <span class="material-symbols-rounded">event_note</span>
@@ -123,6 +346,7 @@
 
         <form class="caixa-adicionar" id="form-evento">
           <input type="text" id="entrada-tarefa" placeholder="O que planeja fazer?" maxlength="120" />
+          <input type="date" id="entrada-data" title="Data do evento" />
           <input type="time" id="entrada-hora" title="Horário opcional" />
           <select id="entrada-prioridade" title="Prioridade">
             <option value="normal">Normal</option>
@@ -142,6 +366,24 @@
           </button>
         </div>
         <div id="lista-tarefas" class="lista-tarefas scroll-y"></div>
+      </div>
+    </section>
+
+
+    <section id="modal-opcoes-card" class="modal" role="dialog" aria-modal="true" aria-labelledby="titulo-opcoes-card">
+      <div class="modal-conteudo opcoes-card-modal animate-pop">
+        <button class="close-btn" onclick="fecharModais()" aria-label="Fechar">
+          <span class="material-symbols-rounded">close</span>
+        </button>
+        <div class="modal-heading">
+          <span class="material-symbols-rounded">more_horiz</span>
+          <div>
+            <small>Ações disponíveis</small>
+            <h2 id="titulo-opcoes-card">Opções do registro</h2>
+          </div>
+        </div>
+        <p id="subtitulo-opcoes-card" class="modal-help-text">Escolha uma ação para continuar.</p>
+        <div id="grid-opcoes-card" class="quick-actions-grid options-action-grid"></div>
       </div>
     </section>
 
@@ -171,6 +413,13 @@
             <h2 id="titulo-acoes-dia">Opções do dia</h2>
           </div>
         </div>
+        <form class="quick-add-form" id="form-evento-rapido">
+          <label>
+            <span class="material-symbols-rounded">add_task</span>
+            <input id="entrada-evento-rapido" type="text" placeholder="Digite o lembrete rápido para este dia" maxlength="120" />
+          </label>
+          <button type="submit" class="btn-plus" title="Salvar evento rápido"><span class="material-symbols-rounded">add</span></button>
+        </form>
         <div class="quick-actions-grid">
           <button class="quick-action-btn" onclick="executarAcaoDiaRapida('abrir')">
             <span class="material-symbols-rounded">event</span>
@@ -196,34 +445,83 @@
       </div>
     </section>
 
-    <section id="modal-historico" class="modal" role="dialog" aria-modal="true">
-      <div class="modal-conteudo historico-full animate-pop">
+    <section id="modal-configuracoes" class="modal" role="dialog" aria-modal="true" aria-labelledby="titulo-config-modal">
+      <div class="modal-conteudo settings-full animate-pop">
         <button class="close-btn" onclick="fecharModais()" aria-label="Fechar">
           <span class="material-symbols-rounded">close</span>
         </button>
         <div class="modal-heading">
-          <span class="material-symbols-rounded">manage_history</span>
+          <span class="material-symbols-rounded">settings</span>
           <div>
-            <small>Registro de atividades</small>
-            <h2>Histórico</h2>
+            <small>Menu do calendário</small>
+            <h2 id="titulo-config-modal">Configurações e páginas</h2>
           </div>
         </div>
-        <div class="historico-acoes">
-          <label class="search-box compact">
-            <span class="material-symbols-rounded">filter_alt</span>
-            <input id="filtro-historico" type="search" placeholder="Filtrar histórico..." />
-          </label>
-          <button class="mini-btn danger" id="btn-limpar-historico">
-            <span class="material-symbols-rounded">delete_sweep</span>
-            Limpar histórico
-          </button>
+        <p class="modal-intro">Acesse as páginas do calendário por aqui, sem ocupar espaço fixo na tela principal.</p>
+        <div class="settings-nav-grid">
+          <button class="settings-nav-card" data-route="calendario"><span class="material-symbols-rounded">calendar_month</span><strong>Calendário</strong><small>Mês, dias e eventos</small></button>
+          <button class="settings-nav-card" data-route="relogio"><span class="material-symbols-rounded">alarm</span><strong>Relógio</strong><small>Despertador, temporizador e cronômetro</small></button>
+          <button class="settings-nav-card" data-route="resumo"><span class="material-symbols-rounded">dashboard</span><strong>Resumo</strong><small>Indicadores clicáveis</small></button>
+          <button class="settings-nav-card" data-route="eventos"><span class="material-symbols-rounded">view_timeline</span><strong>Eventos</strong><small>Passados, mês e futuros</small></button>
+          <button class="settings-nav-card" data-route="feriados"><span class="material-symbols-rounded">celebration</span><strong>Feriados</strong><small>Datas especiais</small></button>
+          <button class="settings-nav-card" data-route="historico"><span class="material-symbols-rounded">manage_history</span><strong>Histórico</strong><small>Registro com CRUD</small></button>
+          <button class="settings-nav-card" data-route="backup"><span class="material-symbols-rounded">cloud_sync</span><strong>Backup e PIN</strong><small>JSON, planilha e segurança</small></button>
+          <button class="settings-nav-card" data-route="guia"><span class="material-symbols-rounded">integration_instructions</span><strong>Minha planilha</strong><small>Guia de Apps Script</small></button>
+          <button class="settings-nav-card" id="btn-tema" type="button"><span class="material-symbols-rounded">dark_mode</span><strong>Tema</strong><small>Alternar claro/escuro</small></button>
         </div>
-        <div id="lista-historico" class="grade-historico scroll-y"></div>
+      </div>
+    </section>
+
+    <section id="modal-pin" class="pin-gate" role="dialog" aria-modal="true" hidden>
+      <div class="pin-card-login animate-pop">
+        <span class="material-symbols-rounded pin-glow">lock</span>
+        <small>Calendário protegido</small>
+        <h2>Digite seu PIN para continuar</h2>
+        <p>O acesso será solicitado novamente conforme o tempo configurado na central de backup.</p>
+        <input id="input-pin-acesso" type="password" inputmode="numeric" maxlength="8" placeholder="••••" />
+        <button id="btn-validar-pin" class="btn-pin" type="button"><span class="material-symbols-rounded">login</span>Acessar calendário</button>
+      </div>
+    </section>
+
+    <section id="modal-confirmacao-bonita" class="modal" role="dialog" aria-modal="true" aria-labelledby="confirmacao-titulo">
+      <div class="modal-conteudo confirmacao-card animate-pop">
+        <button class="close-btn" onclick="fecharModais()" aria-label="Fechar">
+          <span class="material-symbols-rounded">close</span>
+        </button>
+        <div class="modal-heading">
+          <span id="confirmacao-icone" class="material-symbols-rounded">help</span>
+          <div>
+            <small>Confirmação</small>
+            <h2 id="confirmacao-titulo">Confirmar ação</h2>
+          </div>
+        </div>
+        <p id="confirmacao-mensagem" class="modal-intro">Deseja continuar?</p>
+        <div class="confirmacao-actions">
+          <button class="mini-btn" type="button" onclick="fecharModais()"><span class="material-symbols-rounded">close</span>Cancelar</button>
+          <button id="confirmacao-confirmar" class="mini-btn primary" type="button">Confirmar</button>
+        </div>
+      </div>
+    </section>
+
+
+    <section id="modal-alarm-ringing" class="modal alarm-ringing-modal" role="dialog" aria-modal="true" aria-labelledby="ringing-title">
+      <div class="modal-conteudo alarm-ringing-card animate-pop">
+        <div class="alarm-ringing-icon"><span class="material-symbols-rounded">notifications_active</span></div>
+        <small>Alarme tocando</small>
+        <h2 id="ringing-title">Despertador</h2>
+        <p id="ringing-time">Agora</p>
+        <div class="alarm-ringing-actions">
+          <button id="btn-alarm-ringing-stop" type="button" class="mini-btn danger"><span class="material-symbols-rounded">notifications_off</span>Parar</button>
+          <button type="button" class="mini-btn" data-snooze="5"><span class="material-symbols-rounded">snooze</span>5 min</button>
+          <button type="button" class="mini-btn" data-snooze="10"><span class="material-symbols-rounded">snooze</span>10 min</button>
+          <button type="button" class="mini-btn" data-snooze="15"><span class="material-symbols-rounded">snooze</span>15 min</button>
+        </div>
       </div>
     </section>
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-    <script src="script.js"></script>
+    <script src="assets/data/feriados.js"></script>
+    <script src="assets/js/app.js"></script>
   </body>
 </html>
